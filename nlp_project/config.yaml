@@ -1,0 +1,62 @@
+# Shared settings for every module. Paths are relative to this nlp_project/ folder.
+# Change values here, not inside the scripts.
+
+paths:
+  dataset_dir: ../DATASET                 # the finished, cleaned dataset (do not edit files there)
+  checkpoint_dir: null                    # set to a LOCAL folder outside Google Drive to keep model weights; null = don't keep them
+
+split_seed: 42                            # seed used when the 70/20/10 split was made (record only)
+seeds: [1, 2, 3]                          # training seeds; every configuration is trained once per seed
+
+models:                                   # short name -> HuggingFace model id
+  mbert: bert-base-multilingual-uncased
+  distilmbert: distilbert-base-multilingual-cased   # DistilmBERT exists only as a cased model
+  xlmr: FacebookAI/xlm-roberta-base
+
+training:                                 # matches BINI's classifier_training.py
+  epochs: 5
+  batch_size: 8
+  learning_rate: 3.0e-5
+  weight_decay: 0.0                       # BINI: transformers.AdamWeightDecay default (0.0) = plain Adam
+  lr_schedule: constant                   # BINI's code had no schedule; "linear" = linear decay to 0
+  warmup_ratio: 0.0
+  max_length: 512                         # BINI used 512 (they DROPPED longer prompts; we truncate instead)
+  eval_checkpoint: last                   # "last" (BINI) or "best_val" (best validation F1 epoch)
+  precision: auto                         # auto = bf16 if supported, else fp16 on CUDA, else fp32
+
+noise:
+  source_csv: 2_noise/output/noise_corpus.csv
+  static_seed: 42                         # seed for noise generated ONCE (bini, abl_randpos)
+
+# Training conditions. positions: end | random. n_words: an int, or a list = sampled per prompt.
+# static: true = noise generated once and reused every epoch; false = regenerated every epoch.
+conditions:
+  none:              {noise: false}
+  bini:              {noise: true, positions: end,    n_words: 10,          static: true, file: 2_noise/output/noised_train_bini.csv}
+  abl_randpos:       {noise: true, positions: random, n_words: 10,          static: true}
+  abl_randpos_epoch: {noise: true, positions: random, n_words: 10,          static: false}
+  gwen2:             {noise: true, positions: random, n_words: [5, 10, 20], static: false}
+  gwen2_len5:        {noise: true, positions: random, n_words: 5,           static: false}
+  gwen2_len20:       {noise: true, positions: random, n_words: 20,          static: false}
+
+grids:
+  main: [none, bini, gwen2]                                           # 3 models x 3 conditions x 3 seeds = 27 runs
+  ablation: [abl_randpos, abl_randpos_epoch, gwen2_len5, gwen2_len20] # GWEN 2.0 ablation, one factor at a time
+
+ensemble:
+  members: [mbert, distilmbert, xlmr]
+  rules: [soft, majority, weighted, soft_tuned]
+
+llm:
+  system_prompt: "You are a Tagalog-speaking AI assistant that accepts Tagalog prompts and returns Tagalog responses."
+  temperature: 0                          # BINI: 0
+  max_tokens: 512                         # BINI: 512. Lower (e.g. 256) only if free-tier limits make it too slow
+  targets:
+    llama:                                # Dec 7: Groq key had no access to llama-3.3-70b-versatile (404) -> local Llama 3.1 8B
+      provider: ollama
+      model_id: llama3.1:8b
+    gemma:                                # replaces Mixtral 8x7B (retired by Groq). CONFIRM the exact model.
+      provider: ollama                    # "groq" if Groq still lists a Gemma model; "ollama" = run locally
+      model_id: gemma3:12b                # check `ollama list` / Groq models page and put the exact id here
+  groq_base_url: https://api.groq.com/openai/v1
+  ollama_base_url: http://localhost:11434

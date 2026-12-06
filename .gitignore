@@ -1,0 +1,11 @@
+# macOS leftovers from the shared Drive folder
+._*
+.DS_Store
+# Python
+__pycache__/
+*.pyc
+# smoke-test output only (not used by later modules)
+nlp_project/3_training/output/smoke_predictions/
+nlp_project/3_training/output/smoke_runs.csv
+# never commit keys
+.env
