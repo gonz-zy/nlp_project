@@ -15,9 +15,11 @@ cfg = load_config()
 ap = argparse.ArgumentParser()
 ap.add_argument("--in-dir", default=out("3_training", "predictions", "x")[:-2])
 ap.add_argument("--out-dir", default=out("4_ensemble", "predictions", "x")[:-2])
+ap.add_argument("--members", default=None, help="comma list; default = config ensemble.members")
+ap.add_argument("--name", default="ensemble", help="file prefix, e.g. ensemble_wu (Dec 7: warm-up XLM-R variant)")
 a = ap.parse_args()
 os.makedirs(a.out_dir, exist_ok=True)
-members = cfg["ensemble"]["members"]
+members = a.members.split(",") if a.members else cfg["ensemble"]["members"]
 rules = cfg["ensemble"]["rules"]
 
 found = {}
@@ -58,11 +60,11 @@ for c, s in combos:
             pred_unsafe = (prob >= thr).astype(int)
             pd.DataFrame({"id": M.index, "safe": truth[x].loc[M.index].values, "p_unsafe": np.round(prob, 6),
                           "pred_safe": 1 - pred_unsafe}).to_csv(
-                os.path.join(a.out_dir, pred_name(f"ensemble-{rule}", c, s, x)), index=False)
+                os.path.join(a.out_dir, pred_name(f"{a.name}-{rule}", c, s, x)), index=False)
         info.append({"condition": c, "seed": s, "rule": rule,
                      "threshold": t_best if rule == "soft_tuned" else 0.5,
                      **({f"weight_{m}": round(wi, 4) for m, wi in zip(members, w)} if rule == "weighted" else {})})
 info_df = pd.DataFrame(info)
-info_df.to_csv(os.path.join(os.path.dirname(a.out_dir), "ensemble_info.csv"), index=False)
+info_df.to_csv(os.path.join(os.path.dirname(a.out_dir), f"{a.name}_info.csv"), index=False)
 print(f"wrote {len(info_df) * 2} prediction files to {a.out_dir}")
 print(info_df.head(8).to_string(index=False))

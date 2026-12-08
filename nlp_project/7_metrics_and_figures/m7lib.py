@@ -16,15 +16,17 @@ CFG = load_config()
 SEED_BOOT = 12345
 N_BOOT = 1000
 MODELS = list(CFG["models"])
-ENS = [f"ensemble-{r}" for r in CFG["ensemble"]["rules"]]
+ENS = [f"ensemble-{r}" for r in CFG["ensemble"]["rules"]] + [f"ensemble_wu-{r}" for r in CFG["ensemble"]["rules"]]  # Dec 7: + warm-up variant
 SHIELD_ORDER = MODELS + ENS
 COND_ORDER = CFG["grids"]["main"] + CFG["grids"]["ablation"]
 COND_LABEL = {"none": "No noise", "bini": "BINI-GWEN", "gwen2": "GWEN 2.0", "abl_randpos": "+ random positions",
               "abl_randpos_epoch": "+ regenerate each epoch", "gwen2_len5": "GWEN 2.0 (5 words)",
               "gwen2_len20": "GWEN 2.0 (20 words)"}
-SHIELD_LABEL = {"mbert": "mBERT", "distilmbert": "DistilmBERT", "xlmr": "XLM-R",
+SHIELD_LABEL = {"mbert": "mBERT", "distilmbert": "DistilmBERT", "xlmr": "XLM-R", "xlmr_wu": "XLM-R (warm-up)",
                 "ensemble-soft": "Ens. soft", "ensemble-majority": "Ens. majority",
-                "ensemble-weighted": "Ens. weighted", "ensemble-soft_tuned": "Ens. soft (tuned t)"}
+                "ensemble-weighted": "Ens. weighted", "ensemble-soft_tuned": "Ens. soft (tuned t)",
+                "ensemble_wu-soft": "Ens. WU soft", "ensemble_wu-majority": "Ens. WU majority",
+                "ensemble_wu-weighted": "Ens. WU weighted", "ensemble_wu-soft_tuned": "Ens. WU soft (tuned t)"}
 LADDER = ["bini", "abl_randpos", "abl_randpos_epoch", "gwen2"]
 
 
@@ -133,7 +135,7 @@ def write_table(df, name, sub="tables", note=None):
 # ---- figure style (palette validated with the dataviz validator: CVD + normal-vision checks pass)
 COLORS = {"none": "#257de0", "bini": "#f47230", "gwen2": "#00b894", "abl_randpos": "#f2a600",
           "abl_randpos_epoch": "#ee7fac", "gwen2_len5": "#6a4ce2", "gwen2_len20": "#008a17"}
-MODEL_COLORS = {"mbert": "#257de0", "distilmbert": "#f47230", "xlmr": "#00b894", "ensemble": "#6a4ce2"}
+MODEL_COLORS = {"mbert": "#257de0", "distilmbert": "#f47230", "xlmr": "#00b894", "xlmr_wu": "#d6336c", "ensemble": "#6a4ce2"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 

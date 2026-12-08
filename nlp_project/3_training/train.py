@@ -73,7 +73,7 @@ def n_truncated(tok, texts, max_length):
 
 def train_one(model_key, condition, seed, cfg, hf_model=None, limit=None, epochs=None,
               pred_dir="predictions", runs_file="runs.csv", force=False):
-    tcfg = cfg["training"]
+    tcfg = {**cfg["training"], **cfg.get("model_overrides", {}).get(model_key, {})}   # per-model changes (e.g. xlmr_wu)
     epochs = epochs or tcfg["epochs"]
     files = {s: out("3_training", pred_dir, pred_name(model_key, condition, seed, s)) for s in ("val", "test")}
     if not force and all(os.path.exists(f) for f in files.values()):
@@ -147,7 +147,8 @@ def train_one(model_key, condition, seed, cfg, hf_model=None, limit=None, epochs
         res[s] = binary_metrics((data[s].safe.values == 0).astype(int), (prob >= 0.5).astype(int))
 
     row = {"model": model_key, "hf_model": name, "condition": condition, "seed": seed, "epochs": epochs,
-           "eval_checkpoint": tcfg["eval_checkpoint"], "val_f1_per_epoch": " ".join(map(str, val_f1s)),
+           "eval_checkpoint": tcfg["eval_checkpoint"], "lr_schedule": tcfg["lr_schedule"],
+           "warmup_ratio": tcfg["warmup_ratio"], "val_f1_per_epoch": " ".join(map(str, val_f1s)),
            "val_f1": round(res["val"]["f1"], 4), "val_accuracy": round(res["val"]["accuracy"], 4),
            "train_rows": len(y_train), "train_truncated": n_truncated(tok, data["train"].prompt.tolist(), max_len),
            "test_truncated": n_truncated(tok, data["test"].prompt.tolist(), max_len), "max_length": max_len,

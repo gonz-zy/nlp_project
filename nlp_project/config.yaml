@@ -12,6 +12,10 @@ models:                                   # short name -> HuggingFace model id
   mbert: bert-base-multilingual-uncased
   distilmbert: distilbert-base-multilingual-cased   # DistilmBERT exists only as a cased model
   xlmr: FacebookAI/xlm-roberta-base
+  xlmr_wu: FacebookAI/xlm-roberta-base    # XLM-R + warm-up: added Dec 7 because xlmr collapsed under gwen2 (3/3 seeds)
+
+model_overrides:                          # per-model changes to `training:` below (only what differs)
+  xlmr_wu: {lr_schedule: linear, warmup_ratio: 0.1}   # 10% warm-up, then linear decay; all else as BINI
 
 training:                                 # matches BINI's classifier_training.py
   epochs: 5
@@ -45,6 +49,7 @@ grids:
 
 ensemble:
   members: [mbert, distilmbert, xlmr]
+  members_wu: [mbert, distilmbert, xlmr_wu]   # Dec 7: run as `ensemble.py --members mbert,distilmbert,xlmr_wu --name ensemble_wu`
   rules: [soft, majority, weighted, soft_tuned]
 
 llm:
