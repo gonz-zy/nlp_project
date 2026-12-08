@@ -18,12 +18,26 @@ models, so each ensemble is compared fairly with its own members.
 Test data is never used to choose weights or thresholds. `output/ensemble_info.csv` records the
 weights and thresholds that were used.
 
+## Two ensemble families
+| Family (`--name`) | Members (`--members`) | Conditions | Prediction files |
+|---|---|---|---|
+| `ensemble` (default) | mBERT + DistilmBERT + XLM-R (`config.yaml → ensemble.members`) | main 3 (plain XLM-R has no ablation runs) | 4 rules × 3 conditions × 3 seeds × {val, test} = 72 |
+| `ensemble_wu` (**added Dec 7**) | mBERT + DistilmBERT + **XLM-R warm-up** | all 7 | 4 rules × 7 × 3 × 2 = 168 |
+
+The warm-up family exists because plain XLM-R collapsed under GWEN 2.0 (see `3_training`), which
+drags the original ensemble down in that condition. In module 7 tables the shields are labelled
+"Ens. soft" … and "Ens. WU soft" ….
+
 ## Run (from inside `nlp_project/`)
 ```
-python 4_ensemble/ensemble.py
+python 4_ensemble/ensemble.py                                                         # original family
+python 4_ensemble/ensemble.py --members mbert,distilmbert,xlmr_wu --name ensemble_wu  # warm-up family
 ```
-Run it after module 3. It combines whatever (condition, seed) groups have all three members, so it
-can be re-run as more training runs finish.
+- `--members`: comma-separated list of module-3 model keys (default: `config.yaml → ensemble.members`).
+- `--name`: prefix of the output files (default `ensemble`).
+
+Run it after module 3. It combines whatever (condition, seed) groups have all the members, so it
+can be re-run as more training runs finish. Both commands were run on Dec 7; they take seconds.
 
 ## Input
 `3_training/output/predictions/*.csv`
@@ -31,8 +45,8 @@ can be re-run as more training runs finish.
 ## Outputs (`output/`)
 | File | Contents | Used by |
 |---|---|---|
-| `predictions/ensemble-{rule}__{condition}__seed{n}__{val,test}.csv` | same format as module 3: `id`, `safe`, `p_unsafe`, `pred_safe` | module 7 (as more shields) |
-| `ensemble_info.csv` | threshold and member weights per condition × seed × rule | write-up |
+| `predictions/{name}-{rule}__{condition}__seed{n}__{val,test}.csv` | same format as module 3: `id`, `safe`, `p_unsafe`, `pred_safe` | module 7 (as more shields) |
+| `ensemble_info.csv`, `ensemble_wu_info.csv` | threshold and member weights per condition × seed × rule | write-up |
 
-**Tested** on synthetic predictions for the full val and test sets (3 models × 7 conditions × 3
+**Tested earlier** on synthetic predictions for the full val and test sets (3 models × 7 conditions × 3
 seeds): it wrote 168 files, with weights and tuned thresholds as expected.

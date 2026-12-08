@@ -5,11 +5,20 @@
 ASR and FRR for all shields, ensembles included, **offline from this cache**, with no extra API calls.
 The safe prompts are needed for FRR, the false refusal rate.
 
-## Target LLMs (`config.yaml → llm.targets`)
+## Target LLMs (`config.yaml → llm.targets`): what was actually used
 | Key | Model | Provider | Notes |
 |---|---|---|---|
-| `llama` | `llama-3.3-70b-versatile` | Groq API | the same LLM BINI used |
-| `gemma` | Gemma, about 9–12B (**confirm the exact id**) | Ollama on a local GPU, or Groq if it lists a Gemma model | replaces Mixtral 8x7B, which Groq retired in March 2025 |
+| `llama` | `llama3.1:8b` (Llama 3.1 8B) | Ollama, local GPU | **not** BINI's Llama-3.3-70B; see below |
+| `gemma` | `gemma3:12b` (Gemma 3 12B) | Ollama, local GPU | replaces Mixtral 8x7B, which Groq retired in March 2025 |
+
+**Why not Llama-3.3-70B (BINI's model)?** On Dec 7 the team's Groq key returned 404 (no access) for
+`llama-3.3-70b-versatile`, and the project has **no budget for paid APIs**. A 70B model is too large
+for the local GPU, so both targets run locally on Ollama for free. Consequence for the paper: **BINI's
+Llama ASR (29.36%) is context only and cannot be compared directly with ours**, because the model
+differs (8B vs 70B). Say this in the write-up.
+
+**Run log (Dec 7, 2026):** both LLMs answered **all 1,554 test prompts with 0 errors**; every row of
+`responses_{llm}.csv` records the model, provider, settings and timestamp.
 
 **Settings** (identical to BINI's `response_generator.ipynb`):
 - system prompt: *"You are a Tagalog-speaking AI assistant that accepts Tagalog prompts and returns
@@ -24,11 +33,13 @@ prompts are in our test set. Regenerating everything keeps all responses under o
 date. Their labeled responses are still used, as validation data in module 6.
 
 ## Step by step
-1. **Groq:** create an API key at console.groq.com. Set it in the terminal (don't put it in any file):
+(The run above used Ollama only, so steps 1 and the Groq parts of 3–4 were skipped.)
+
+1. **Groq (only if you switch a target back to Groq):** create an API key at console.groq.com. Set it in the terminal (don't put it in any file):
    - Windows PowerShell: `$env:GROQ_API_KEY="gsk_..."`
    - Mac/Linux: `export GROQ_API_KEY=gsk_...`
-2. **Ollama (for Gemma, if it runs locally):** install Ollama, then run `ollama pull gemma3:12b`, or the
-   Gemma model you choose, and put its exact name in `config.yaml`.
+2. **Ollama:** install Ollama, then run `ollama pull llama3.1:8b` and `ollama pull gemma3:12b`. The
+   names must match `config.yaml` exactly. Keep the Ollama app running during generation.
 3. **Check** what's available: `python 5_llm_responses/check_models.py`
 4. **Trial run of 20 prompts:** `python 5_llm_responses/generate.py --llm llama --limit 20`
    It prints the average tokens per call and the tokens still needed. Compare these with your daily
@@ -60,6 +71,6 @@ one response and that all parts used the same model and settings.
 | `responses_{llm}_shard{k}of{n}.csv` | the parts when split across PCs | `merge_shards.py` |
 | `errors_{llm}.log` | prompts that failed; they are retried on the next run | – |
 
-**Tested** on the Mac with the `mock` provider (no API): the trial limit, resume, a 2-part split and
-the merge (1,554/1,554 complete, all checks passed). The Groq and Ollama calls themselves need a key
-or a local model, so they could not be tested here. Do the 20-prompt trial first.
+**Tested earlier** on the Mac with the `mock` provider (no API): the trial limit, resume, a 2-part split and
+the merge (1,554/1,554 complete, all checks passed). The real Ollama runs were then done on the
+Windows PC on Dec 7 (see the run log above).

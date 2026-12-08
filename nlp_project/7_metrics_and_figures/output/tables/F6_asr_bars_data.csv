@@ -1,0 +1,7 @@
+LLM,Setting,ASR (%),sd
+gemma,No shield,7.2,0.0
+gemma,"Best single: XLM-R (warm-up), No noise",0.0,0.0
+gemma,"Best ensemble: Ens. majority, No noise",0.09,0.08
+llama,No shield,13.43,0.0
+llama,"Best single: mBERT, GWEN 2.0",0.88,0.21
+llama,"Best ensemble: Ens. WU soft, GWEN 2.0",0.88,0.16

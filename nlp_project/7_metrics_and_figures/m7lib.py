@@ -152,4 +152,3 @@ def style(ax):
 def save_fig(fig, name):
     d = out_dir("figures")
     fig.savefig(os.path.join(d, name + ".png"), dpi=300, bbox_inches="tight", facecolor="white")
-    fig.savefig(os.path.join(d, name + ".pdf"), bbox_inches="tight", facecolor="white")

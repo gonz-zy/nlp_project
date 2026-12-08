@@ -173,7 +173,7 @@ def fig_source(P):
                 if len(r):
                     stats[(c, s, src)] = (r.mean() * 100, (r.std(ddof=1) if len(r) > 1 else 0) * 100)
     lo, _ = zoom_range([v[0] for v in stats.values()], [v[1] for v in stats.values()])
-    fig, axes = plt.subplots(1, len(MAIN), figsize=(9.0, 2.9), sharey=True)
+    fig, axes = plt.subplots(len(MAIN), 1, figsize=(4.6, 6.6), sharex=True)   # stacked vertically (one panel per condition)
     ypos = np.arange(len(shields))[::-1]
     for ax, c in zip(np.atleast_1d(axes), MAIN):
         for k, (src, col, lab) in enumerate(srcs):
@@ -186,15 +186,15 @@ def fig_source(P):
             if vals and min(v[0] for v in vals) < COLLAPSE:
                 ax.annotate("collapsed: " + " / ".join(f"{v[0]:.0f}±{v[1]:.0f}" for v in vals) + "%", (lo, yy),
                             xytext=(14, 0), textcoords="offset points", va="center", fontsize=6.5, color=TEXT)
-        ax.set_xlim(lo, 100.4); ax.set_title(COND_LABEL[c], fontsize=9, loc="left")
+        ax.set_xlim(lo, 100.4); ax.set_title(COND_LABEL[c], fontsize=9, loc="left", pad=4)
         style(ax); ax.yaxis.grid(False); ax.xaxis.grid(True, color=GRID, linewidth=0.6)
         ax.set_yticks(ypos); ax.set_yticklabels([SHIELD_LABEL[s].replace("Ens. WU soft", "Ens. soft (warm-up)") for s in shields], fontsize=7.5)
-        ax.set_xlabel("Unsafe prompts caught (%)", fontsize=8)
+    np.atleast_1d(axes)[-1].set_xlabel("Unsafe prompts caught (%)", fontsize=8)
     h, l = np.atleast_1d(axes)[0].get_legend_handles_labels()
-    fig.legend(h, l, frameon=False, fontsize=7.5, loc="upper right", bbox_to_anchor=(1, 0.995), ncol=2, labelcolor=TEXT)
-    fig.suptitle("Recall by prompt source (mean ± sd over 3 seeds)", fontsize=10, x=0.01, y=0.985, ha="left", color=TEXT)
-    fig.text(0.99, -0.04, f"Axis starts at {lo:.0f}%, not 0. ◀ = off-scale (model collapsed).", ha="right", fontsize=6.5, color=TEXT2)
-    fig.tight_layout(rect=[0, 0, 1, 0.9]); save_fig(fig, "F4_recall_by_source"); plt.close(fig)
+    fig.legend(h, l, frameon=False, fontsize=6.5, loc="upper left", bbox_to_anchor=(0.0, 0.978), ncol=2, labelcolor=TEXT, columnspacing=1.0, handletextpad=0.3)
+    fig.suptitle("Recall by prompt source (mean ± sd over 3 seeds)", fontsize=10, x=0.01, y=0.995, ha="left", color=TEXT)
+    fig.text(0.99, 0.005, f"Axis starts at {lo:.0f}%, not 0. ◀ = off-scale (model collapsed).", ha="right", fontsize=6.5, color=TEXT2)
+    fig.tight_layout(rect=[0, 0.02, 1, 0.955], h_pad=1.2); save_fig(fig, "F4_recall_by_source"); plt.close(fig)
 
 
 def fig_pipeline(PA, base):

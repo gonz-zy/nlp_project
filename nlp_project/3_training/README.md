@@ -32,6 +32,26 @@ modules 4 and 7 use. Models are **not** saved by default because they are large;
 | `abl_randpos_epoch` | ablation step 2 | random | 10 | yes | ablation |
 | `gwen2_len5`, `gwen2_len20` | length sensitivity | random | 5 or 20 | yes | ablation |
 
+## Models (`config.yaml → models`)
+| Key | Hugging Face model | Notes |
+|---|---|---|
+| `mbert` | bert-base-multilingual-uncased | as BINI |
+| `distilmbert` | distilbert-base-multilingual-cased | as BINI |
+| `xlmr` | FacebookAI/xlm-roberta-base | as BINI (constant learning rate) |
+| `xlmr_wu` | FacebookAI/xlm-roberta-base | **added Dec 7**: same as `xlmr` except a 10% linear warm-up, then linear decay |
+
+**Why `xlmr_wu` exists.** With BINI's settings (constant LR 3e-5, no warm-up), plain XLM-R
+**collapsed under GWEN 2.0 on all 3 seeds**: each run ended predicting a single class for every
+prompt (test F1 21.15 ± 36.63; two seeds predicted everything safe, one everything unsafe). XLM-R is
+known to be unstable without warm-up. `config.yaml → model_overrides` changes only this one model:
+```yaml
+model_overrides:
+  xlmr_wu: {lr_schedule: linear, warmup_ratio: 0.1}
+```
+Plain `xlmr` is kept in the results as BINI's setting; `xlmr_wu` is reported next to it (test F1
+97.42 / 97.34 / 96.81 for no noise / BINI-GWEN / GWEN 2.0). Report both, and say the warm-up was a
+change from BINI.
+
 **The ablation ladder** changes one factor at a time:
 `bini` → `abl_randpos` (+ random positions) → `abl_randpos_epoch` (+ regenerate every epoch) →
 `gwen2` (+ variable length). `gwen2_len5` and `gwen2_len20` show the effect of a fixed short or long
@@ -51,6 +71,21 @@ interrupted midway starts over.
 **Time:** about 5–15 minutes per run on an RTX 5070-class GPU, and slower on a free Colab T4. Do
 `--time-one` first and multiply. If time is short, drop the ablation, or run it on one model only.
 
+## What was actually run (Dec 7, 2026, Windows PC, NVIDIA RTX 5070, bf16)
+**72 runs** in total, all recorded in `output/runs.csv`:
+| Model | Conditions | Runs | Mean time per run |
+|---|---|---|---|
+| mBERT | all 7 (main + ablation) | 21 | 7.5 min |
+| DistilmBERT | all 7 | 21 | 4.7 min |
+| XLM-R | main 3 only (`none`, `bini`, `gwen2`) | 9 | 9.0 min |
+| XLM-R warm-up | all 7 | 21 | 9.0 min |
+
+- The ablation was run on **mBERT, DistilmBERT and XLM-R warm-up**; plain XLM-R was not run in the
+  ablation because it had already collapsed under GWEN 2.0.
+- 60–66 test prompts were longer than 512 tokens and were **truncated** (see `T5_training_runs`).
+- One outlier: XLM-R warm-up `gwen2_len20` has F1 89.05 ± 10.98 because of one weak seed. Report it,
+  don't drop it.
+
 **No GPU?** On Google Colab, choose Runtime → GPU, mount Drive, `cd` into `nlp_project`, run
 `pip install -r requirements.txt`, then use the same commands. Colab sessions disconnect, but the
 skip-finished-runs behaviour lets you resume.
@@ -62,6 +97,6 @@ skip-finished-runs behaviour lets you resume.
 | `runs.csv` | one row per run: config, validation F1 per epoch, truncation counts, training time, GPU, versions | module 7 (time and setup table) |
 | `smoke_predictions/`, `smoke_runs.csv` | smoke-test output only; ignored by later modules | – |
 
-**Tested on the Mac** (Dec 7) on CPU: all 7 conditions run end to end. Real DistilmBERT on 400 rows
+**Tested earlier on the Mac** (Dec 7) on CPU: all 7 conditions run end to end. Real DistilmBERT on 400 rows
 reached validation F1 0.85 in 2 epochs. Static noise is identical across epochs, GWEN 2.0 noise
 changes every epoch, and the correct number of words is added.

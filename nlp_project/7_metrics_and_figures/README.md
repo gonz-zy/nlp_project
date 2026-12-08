@@ -1,7 +1,7 @@
 # Module 7: Metrics, tables and figures (for the write-up)
 
 **What it does:** turns everything the earlier modules produced into the **tables (CSV + Markdown)**,
-**figures (PNG 300 dpi + PDF)** and a plain-language **results summary** for the paper and slides.
+**figures (PNG, 300 dpi)** and a plain-language **results summary** for the paper and slides.
 
 ## Run (from inside `nlp_project/`)
 ```
@@ -47,17 +47,32 @@ more training runs or labels are finished. Each part can also be run alone: `tab
 |---|---|
 | `F1_f1_by_condition` | F1 per shield and condition (dots ± sd) |
 | `F2_ablation` | F1 along the ablation ladder, one line per model |
-| `F3_confusion_matrices` | grid of models (+ soft ensemble) × conditions, mean counts |
-| `F4_recall_by_source` | unsafe prompts caught, BINI-original vs. new prompts |
+| `F3_confusion_matrices` | grid of models (+ soft ensemble and warm-up soft ensemble) × conditions, mean counts; off-diagonal counts > 100 in bold |
+| `F4_recall_by_source` | unsafe prompts caught, BINI-original vs. new prompts; dot plot, one panel per condition stacked vertically |
 | `F5_asr_vs_frr` | ASR against FRR, one panel per LLM, with the no-shield point |
 | `F6_asr_by_llm` | ASR: LLM alone vs. best single model vs. best ensemble |
 
 `output/results_summary.md`: the key numbers in plain sentences, ready to adapt. **Check every number
 against the tables before putting it in the paper.**
 
+**How to read F1, F2 and F4 (changed Dec 8).** The results are close together (mostly 95–98%), so the
+axes are **zoomed in** and do **not start at 0**; each figure states where its axis starts. Points
+below 80% (a collapsed model, e.g. XLM-R under GWEN 2.0) would squash the scale, so they are drawn as
+a **▼ / ◀ marker at the axis edge** labelled "collapsed" with their real value (mean ± sd). F1 groups
+the shields into single models, the original ensemble, and the warm-up ensemble. F2 shows only models
+that have every ablation rung (plain XLM-R is left out; the figure says so).
+
+**Shields included:** the four single models (incl. XLM-R warm-up, `xlmr_wu`) and both ensemble
+families (`ensemble-*` = "Ens. …", `ensemble_wu-*` = "Ens. WU …"); see `m7lib.py`.
+
 Figure colours come from a categorical palette that passes colour-blind-safety checks. Every figure
 has a matching table for anyone who can't read the colours.
 
-**Tested** end to end on the Mac with synthetic predictions and mock LLM responses: all tables and
-figures were generated and their layout checked. The dataset tables (T1–T4) are already in
-`output/` with **real** data.
+**Tested earlier** end to end on the Mac with synthetic predictions and mock LLM responses.
+
+## Run record
+- **Dec 7–8, 2026 (Windows PC):** all tables and figures generated from **real** data. Figures first
+  failed on Windows with a blocked fontTools DLL; fixed by reinstalling fontTools as pure Python
+  (see the main README, Windows notes).
+- **Dec 8:** final re-run after both LLMs' labels were finalized. Pipeline tables (P0–P3) and F5/F6
+  contain **Llama and Gemma** (0% keyword-only labels for both).
