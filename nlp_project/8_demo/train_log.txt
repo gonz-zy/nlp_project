@@ -26,3 +26,27 @@ Notes:
 Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.96it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.96it/s]
   done in 7.3 min | val F1 0.9508 | wrote mbert__none__seed1__test.csv
 Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights: 100%|##########| 100/100 [00:00<00:00, 1179.67it/s]
+
+=== distilmbert | none | seed 1 | cuda bf16 | 10873 train rows ===
+  epoch 1/5: train loss 0.1826 | val F1(unsafe) 0.9425 | 55s
+  epoch 2/5: train loss 0.0783 | val F1(unsafe) 0.9623 | 110s
+  epoch 3/5: train loss 0.0452 | val F1(unsafe) 0.9656 | 166s
+  epoch 4/5: train loss 0.0291 | val F1(unsafe) 0.9578 | 222s
+  epoch 5/5: train loss 0.0245 | val F1(unsafe) 0.9638 | 279s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  3.55it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  3.54it/s]
+  done in 4.6 min | val F1 0.9638 | wrote distilmbert__none__seed1__test.csv
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights:  50%|####9     | 98/197 [00:00<00:00, 933.10it/s]Loading weights: 100%|##########| 197/197 [00:00<00:00, 994.72it/s]
+
+=== xlmr_wu | none | seed 1 | cuda bf16 | 10873 train rows ===
+  epoch 1/5: train loss 0.2648 | val F1(unsafe) 0.9519 | 108s
+  epoch 2/5: train loss 0.1059 | val F1(unsafe) 0.9618 | 216s
+  epoch 3/5: train loss 0.0534 | val F1(unsafe) 0.9685 | 324s
+  epoch 4/5: train loss 0.0267 | val F1(unsafe) 0.9739 | 431s
+  epoch 5/5: train loss 0.0080 | val F1(unsafe) 0.9742 | 538s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  1.73it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  1.73it/s]
+  done in 9.0 min | val F1 0.9742 | wrote xlmr_wu__none__seed1__test.csv
+
+Test F1 (unsafe) - retrained demo model vs. main-grid run used in the paper:
+  mbert        demo 0.9560 | paper run 0.9635
+  distilmbert  demo 0.9713 | paper run 0.9695
+  xlmr_wu      demo 0.9805 | paper run 0.9755
