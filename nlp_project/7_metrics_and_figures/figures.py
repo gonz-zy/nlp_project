@@ -1,4 +1,4 @@
-"""Module 7 - figures (PNG 300 dpi + PDF) for the write-up. Every figure has a matching CSV table."""
+"""Module 7 - figures (PNG, 300 dpi) for the write-up. Every figure has a matching CSV table."""
 import numpy as np
 import pandas as pd
 import matplotlib

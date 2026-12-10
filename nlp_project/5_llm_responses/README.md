@@ -5,6 +5,15 @@
 ASR and FRR for all shields, ensembles included, **offline from this cache**, with no extra API calls.
 The safe prompts are needed for FRR, the false refusal rate.
 
+## Scripts at a glance
+
+| Script | What it does |
+|---|---|
+| `llm_client.py` | Small clients for Ollama (local), Groq and a mock used for testing. |
+| `check_models.py` | Checks which models are reachable before generating. |
+| `generate.py` | Gets and caches each LLM's response to all 1,554 test prompts. Can resume and can be split into shards. |
+| `merge_shards.py` | Merges shard files from several PCs into `responses_{llm}.csv` and checks that nothing is missing. |
+
 ## Target LLMs (`config.yaml → llm.targets`): what was actually used
 | Key | Model | Provider | Notes |
 |---|---|---|---|

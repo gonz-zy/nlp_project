@@ -3,6 +3,13 @@
 **What it does:** prepares the noise used in training. It makes the static BINI-GWEN training file
 for condition (b) and provides `gwen.py`, which module 3 imports to apply GWEN 2.0 freshly every epoch.
 
+## Scripts at a glance
+
+| Script | What it does |
+|---|---|
+| `gwen.py` | The noise functions. `bini_gwen` appends words at the end; `gwen2` inserts them at random positions. Words are drawn by corpus frequency. |
+| `build.py` | Builds the static BINI-GWEN training file, writes examples, and checks that the noise words match BINI's source. |
+
 ## How the noise works
 Noise words come from **`efgmarquez/fake-news-filipino-translated-dataset`** on HuggingFace: 2,000
 Filipino news texts, saved as `output/noise_corpus.csv`. The texts are split on whitespace into

@@ -1,0 +1,28 @@
+W1210 09:00:18.393000 5556 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  32%|###2      | 64/199 [00:00<00:00, 581.68it/s]Loading weights:  62%|######1   | 123/199 [00:00<00:00, 536.34it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 872.64it/s]
+[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: bert-base-multilingual-uncased
+Key                                        | Status     | 
+-------------------------------------------+------------+-
+cls.predictions.bias                       | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
+cls.seq_relationship.weight                | UNEXPECTED | 
+cls.predictions.transform.dense.weight     | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
+cls.seq_relationship.bias                  | UNEXPECTED | 
+cls.predictions.transform.dense.bias       | UNEXPECTED | 
+classifier.bias                            | MISSING    | 
+classifier.weight                          | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+=== mbert | none | seed 1 | cuda bf16 | 10873 train rows ===
+  epoch 1/5: train loss 0.1847 | val F1(unsafe) 0.9416 | 89s
+  epoch 2/5: train loss 0.0875 | val F1(unsafe) 0.9558 | 175s
+  epoch 3/5: train loss 0.0639 | val F1(unsafe) 0.9526 | 262s
+  epoch 4/5: train loss 0.0592 | val F1(unsafe) 0.9463 | 349s
+  epoch 5/5: train loss 0.1019 | val F1(unsafe) 0.9508 | 436s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.96it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.96it/s]
+  done in 7.3 min | val F1 0.9508 | wrote mbert__none__seed1__test.csv
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights: 100%|##########| 100/100 [00:00<00:00, 1179.67it/s]

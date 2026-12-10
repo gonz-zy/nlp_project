@@ -5,6 +5,13 @@ under each noise condition and seed. It saves the per-prompt probabilities on va
 modules 4 and 7 use. Models are **not** saved by default because they are large; set
 `paths.checkpoint_dir` in `config.yaml` to a local folder outside Google Drive if you want them.
 
+## Scripts at a glance
+
+| Script | What it does |
+|---|---|
+| `train.py` | Trains one model under one condition and one seed, then writes its val and test predictions and a row in `runs.csv`. |
+| `run_grid.py` | Runs many trainings in a row (the main grid or the ablation). Skips finished runs, so it is safe to stop and restart. |
+
 ## How it works
 - **Data:** `1_dataset/output/train.csv` (noised per the condition), plus `val.csv` and `test.csv`,
   which are never noised.

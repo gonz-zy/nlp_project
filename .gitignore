@@ -9,3 +9,11 @@ nlp_project/3_training/output/smoke_predictions/
 nlp_project/3_training/output/smoke_runs.csv
 # never commit keys
 .env
+# demo: fine-tuned weights (~2.3 GB) and demo-only predictions
+nlp_project/8_demo/models/
+nlp_project/3_training/output/demo_predictions/
+nlp_project/3_training/output/demo_runs.csv
+# manuscript drafts, slides and script (kept local)
+manuscript/
+# old label sheets and unused files (kept local)
+nlp_project/archive/

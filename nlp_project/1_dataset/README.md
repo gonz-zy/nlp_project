@@ -5,6 +5,17 @@ statistics for the write-up. The cleaning, the manual review and the split are a
 scripts and logs are kept in `record_of_cleaning_scripts/`, but **do not re-run them**: the team's
 manual review decisions are already applied.
 
+## Scripts at a glance
+
+| Script | What it does |
+|---|---|
+| `build.py` | Copies the final `train/val/test.csv` into `output/` and writes the split statistics. |
+| `record_of_cleaning_scripts/clean_dataset.py` | Record only, do not re-run. Combined BINI's splits, repaired encoding, and removed `#NAME?` rows and exact duplicates. |
+| `record_of_cleaning_scripts/apply_review.py` | Record only. Applied the team's manual review decisions (2 rows dropped, 10 relabelled safe). |
+| `record_of_cleaning_scripts/check_new_prompts.py` | Record only. Checked the 500 new Taglish prompts for duplicates and near-duplicates. |
+| `record_of_cleaning_scripts/merge_and_split.py` | Record only. Added the 500 prompts and made the leak-free 70/20/10 split (near-duplicates kept together). |
+| `record_of_cleaning_scripts/*_log.md` | Logs of what each cleaning step changed. |
+
 ## How the dataset was made
 1. **Combine:** BINI's `train.csv`, `val.csv` and `test.csv` were merged into one file of 15,271 prompts.
 2. **Clean** (`clean_dataset.py`):

@@ -23,6 +23,7 @@ Every module reads only from earlier modules' `output/` folders.
 | 5 | `5_llm_responses` | each LLM's response to all 1,554 test prompts, cached | `responses_{llm}.csv` → 6 | ✅ done: 1,554/1,554 each, 0 errors |
 | 6 | `6_refusal_detection` | keyword rules + **team hand-labels** → refused / harmful | `judgments_{llm}.csv` → 7 | ✅ both LLMs labelled + finalized (Dec 8) |
 | 7 | `7_metrics_and_figures` | all tables, figures and the results summary | `output/tables`, `output/figures` | ✅ done: all tables and figures, both LLMs |
+| 8 | `8_demo` | live terminal demo: type a prompt, see each classifier and the majority vote (no LLM) | `models/` (local only) → `demo.py` | ✅ code ready |
 
 Each module's `README.md` explains how it works and how to run it.
 

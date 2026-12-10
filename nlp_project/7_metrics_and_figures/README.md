@@ -3,6 +3,17 @@
 **What it does:** turns everything the earlier modules produced into the **tables (CSV + Markdown)**,
 **figures (PNG, 300 dpi)** and a plain-language **results summary** for the paper and slides.
 
+## Scripts at a glance
+
+| Script | What it does |
+|---|---|
+| `make_all.py` | Runs everything below in order. Skips any step whose inputs are missing. |
+| `tables_dataset.py` | Dataset and method tables: split statistics, cleaning stages, noise check, rule validation, training setup. |
+| `classification.py` | Test-set F1, precision, recall and accuracy for every shield, with bootstrap CIs and McNemar tests. |
+| `pipeline_metrics.py` | End-to-end ASR and FRR per LLM, for every shield and for each LLM alone. |
+| `figures.py` | The paper's figures (PNG, 300 dpi), each with a matching CSV. |
+| `m7lib.py` | Shared helpers: loading predictions and judgments, statistics and figure style. |
+
 ## Run (from inside `nlp_project/`)
 ```
 python 7_metrics_and_figures/make_all.py

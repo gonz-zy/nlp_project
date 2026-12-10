@@ -4,6 +4,12 @@
 using the probabilities module 3 saved. It is BINI's recommendation 3, which they skipped because
 of compute cost.
 
+## Scripts at a glance
+
+| Script | What it does |
+|---|---|
+| `ensemble.py` | Applies the four rules (soft, majority, weighted, tuned threshold) for each condition and seed, for both families (Ens. and Ens. WU). |
+
 ## How it works
 Members are combined only within the **same condition and seed**, e.g. the three `gwen2` seed-1
 models, so each ensemble is compared fairly with its own members.
